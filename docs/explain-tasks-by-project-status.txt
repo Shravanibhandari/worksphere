@@ -1,0 +1,23 @@
+                                                                  QUERY PLAN                                                                   
+-----------------------------------------------------------------------------------------------------------------------------------------------
+ Bitmap Heap Scan on tasks  (cost=111.72..563.24 rows=5001 width=31) (actual time=0.683..1.767 rows=5001 loops=1)
+   Recheck Cond: ((organization_id = $0) AND (project_id = $1) AND (status = 'in_progress'::task_status) AND (deleted_at IS NULL))
+   Heap Blocks: exact=364
+   Buffers: shared hit=373
+   InitPlan 1 (returns $0)
+     ->  Index Scan using organizations_slug_key on organizations  (cost=0.15..8.17 rows=1 width=16) (actual time=0.180..0.181 rows=1 loops=1)
+           Index Cond: (slug = 'acme'::text)
+           Buffers: shared hit=2
+   InitPlan 2 (returns $1)
+     ->  Seq Scan on projects  (cost=0.00..15.50 rows=2 width=16) (actual time=0.006..0.006 rows=1 loops=1)
+           Filter: (name = 'Website Redesign'::text)
+           Buffers: shared hit=1
+   ->  Bitmap Index Scan on tasks_project_status_idx  (cost=0.00..86.80 rows=5001 width=0) (actual time=0.635..0.635 rows=5001 loops=1)
+         Index Cond: ((organization_id = $0) AND (project_id = $1) AND (status = 'in_progress'::task_status))
+         Buffers: shared hit=9
+ Planning:
+   Buffers: shared hit=262
+ Planning Time: 1.078 ms
+ Execution Time: 2.335 ms
+(19 rows)
+
