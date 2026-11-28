@@ -1,4 +1,4 @@
-﻿import { readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pool } from "./pool.js";
 
@@ -21,7 +21,7 @@ async function run() {
 
   for (const file of files) {
     if (done.has(file)) continue;
-    const sql = readFileSync(join(dir, file), "utf8");
+    const sql = readFileSync(join(dir, file), "utf8").replace(/^\uFEFF/, "");
     const client = await pool.connect();
     try {
       await client.query("BEGIN");
