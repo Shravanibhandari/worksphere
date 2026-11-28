@@ -1,0 +1,15 @@
+                                                           QUERY PLAN                                                           
+--------------------------------------------------------------------------------------------------------------------------------
+ Index Scan using tasks_assignee_due_idx on tasks  (cost=8.46..14.23 rows=1 width=31) (actual time=0.124..0.124 rows=0 loops=1)
+   Index Cond: ((assignee_id = $0) AND (due_date < (CURRENT_DATE + 7)))
+   Buffers: shared hit=7
+   InitPlan 1 (returns $0)
+     ->  Index Scan using users_email_key on users  (cost=0.15..8.17 rows=1 width=16) (actual time=0.096..0.097 rows=1 loops=1)
+           Index Cond: (email = 'member@worksphere.test'::citext)
+           Buffers: shared hit=5
+ Planning:
+   Buffers: shared hit=191
+ Planning Time: 0.827 ms
+ Execution Time: 0.455 ms
+(11 rows)
+
