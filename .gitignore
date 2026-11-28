@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 ﻿node_modules
 dist
 .next
@@ -7,3 +8,15 @@ dist
 .venv
 __pycache__
 *.log
+=======
+node_modules
+.next
+out
+.env
+.env.local
+*.tsbuildinfo
+next-env.d.ts
+coverage
+.venv
+.idea
+>>>>>>> 2bbf03f97aefef1a8afa8d4240a683a9f48945fe
