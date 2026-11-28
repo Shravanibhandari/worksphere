@@ -9,7 +9,8 @@
         "start": "node dist/server.js",
         "test": "vitest run",
         "migrate": "tsx src/db/migrate.ts",
-        "migrate:test": "cross-env NODE_ENV=test tsx src/db/migrate.ts"
+        "migrate:test": "cross-env NODE_ENV=test tsx src/db/migrate.ts",
+        "seed": "tsx src/db/seed.ts"
     },
     "keywords": [],
     "author": "",
