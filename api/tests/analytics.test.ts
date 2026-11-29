@@ -17,7 +17,7 @@ app.use("/api/v1/analytics", analyticsRouter);
 app.use(errorHandler);
 
 beforeEach(async () => {
-  await pool.query("TRUNCATE outbox_events, notifications, failed_jobs");
+  await pool.query("TRUNCATE outbox_events, notifications, failed_jobs CASCADE");
   await getEventsQueue().obliterate({ force: true });
 });
 afterAll(async () => {
