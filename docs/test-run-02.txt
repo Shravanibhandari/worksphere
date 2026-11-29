@@ -5,20 +5,11 @@
 
 [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/bhand/Downloads/worksphere-frontend/api[39m
 
- [32mΓ£ô[39m tests/db.constraints.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 2371[2mms[22m[39m
-   [32mΓ£ô[39m data model constraints [2m(6)[22m
-     [33m[2mΓ£ô[22m[39m inserts a valid task (success path)[33m 514[2mms[22m[39m
-     [33m[2mΓ£ô[22m[39m rejects a task pointing at another tenant's project[33m 338[2mms[22m[39m
-     [33m[2mΓ£ô[22m[39m rejects an invalid task status[33m 308[2mms[22m[39m
-     [33m[2mΓ£ô[22m[39m allows only one pending invitation per email per org[33m 304[2mms[22m[39m
-     [33m[2mΓ£ô[22m[39m detects a stale task version (optimistic locking)[33m 318[2mms[22m[39m
- [32mΓ£ô[39m tests/tasks.api.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 872[2mms[22m[39m
+ [32mΓ£ô[39m tests/db.constraints.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 1658[2mms[22m[39m
+ [32mΓ£ô[39m tests/tasks.api.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 369[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
 [2m      Tests [22m [1m[32m12 passed[39m[22m[90m (12)[39m
-[2m   Start at [22m 10:53:29
-[2m   Duration [22m 8.18s[2m (tests 51%, import 44%, transform 4%, worker 1%)[22m
-
-[2m    Isolate [22m [33m2 workers spawned[39m[2m ┬╖ ~842ms startup each (spawn + environment, per file)[22m
-[2m            [22m [2mat least ~842ms faster with [22m[33misolate: false[39m[2m ΓÇö reuses workers across files instead of one per file[22m
+[2m   Start at [22m 11:24:36
+[2m   Duration [22m 2.98s[2m (tests 77%, import 21%, transform 2%)[22m
 
