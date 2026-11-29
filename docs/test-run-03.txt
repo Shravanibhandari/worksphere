@@ -1,0 +1,26 @@
+﻿
+> api@1.0.0 test
+> cross-env NODE_ENV=test vitest run --no-file-parallelism
+
+
+ RUN  v5.1.2 C:/Users/bhand/Downloads/worksphere-frontend/api
+
+ ✓ tests/db.constraints.test.ts (6 tests) 4657ms
+   ✓ data model constraints (6)
+     ✓ inserts a valid task (success path) 1034ms
+     ✓ rejects a duplicate membership 680ms
+     ✓ rejects a task pointing at another tenant's project 658ms
+     ✓ rejects an invalid task status 691ms
+     ✓ allows only one pending invitation per email per org 546ms
+     ✓ detects a stale task version (optimistic locking) 705ms
+ ✓ tests/projects.api.test.ts (10 tests) 1303ms
+ ✓ tests/tasks.api.test.ts (6 tests) 1214ms
+
+ Test Files  3 passed (3)
+      Tests  22 passed (22)
+   Start at  12:21:26
+   Duration  17.71s (tests 49%, import 47%, transform 3%, worker 1%)
+
+    Isolate  3 workers spawned · ~950ms startup each (spawn + environment, per file)
+             at least ~1.90s faster with isolate: false — reuses workers across files instead of one per file
+

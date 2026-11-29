@@ -4,6 +4,7 @@ import { requestId } from "./middleware/requestId.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { tasksRouter } from "./modules/tasks/tasks.routes.js";
 import { projectsRouter } from "./modules/projects/projects.routes.js";
+import { milestonesRouter } from "./modules/milestones/milestones.routes.js";
 
 export const app = express();
 app.use(helmet());
@@ -16,5 +17,6 @@ app.get("/health", (_req, res) => {
 
 app.use("/api/v1/tasks", tasksRouter);
 app.use("/api/v1/projects", projectsRouter);
+app.use("/api/v1/projects/:id/milestones", milestonesRouter);
 app.use(notFound);
 app.use(errorHandler);
