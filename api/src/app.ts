@@ -1,5 +1,7 @@
-﻿import { analyticsRouter } from "./modules/analytics/analytics.routes.js";
+import { analyticsRouter } from "./modules/analytics/analytics.routes.js";
 import express from "express";
+import { attachmentsRouter } from "./modules/attachments/attachments.routes.js";
+import { webhooksRouter } from "./modules/webhooks/webhooks.routes.js";
 import helmet from "helmet";
 import { requestId } from "./middleware/requestId.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
@@ -18,6 +20,8 @@ import { eventsRouter } from "./realtime/events.routes.js";
 export const app = express();
 app.use(helmet());
 app.use(requestId);
+// Before express.json: signature verification needs the raw body.
+app.use("/api/v1/webhooks", webhooksRouter);
 app.use(express.json({ limit: "100kb" }));
 
 app.get("/health", (_req, res) => {
@@ -36,6 +40,7 @@ app.use("/api/v1/activity", activityRouter);
 app.use("/api/v1/notifications", notificationsRouter);
 app.use("/api/v1/events", eventsRouter);
 app.use("/api/v1/analytics", analyticsRouter);
+app.use("/api/v1/tasks/:id/attachments", attachmentsRouter);
 app.use(notFound);
 app.use(errorHandler);
 

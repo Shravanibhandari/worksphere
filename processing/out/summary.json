@@ -1,0 +1,72 @@
+{
+  "as_of": "2026-11-29",
+  "users": [
+    {
+      "org_id": "org1",
+      "user_id": "U-1",
+      "tasks_total": 2,
+      "completed": 1,
+      "open": 1,
+      "overdue": 0,
+      "avg_cycle_hours": 102.5
+    },
+    {
+      "org_id": "org1",
+      "user_id": "U-2",
+      "tasks_total": 1,
+      "completed": 0,
+      "open": 1,
+      "overdue": 1,
+      "avg_cycle_hours": null
+    },
+    {
+      "org_id": "org1",
+      "user_id": "U-3",
+      "tasks_total": 1,
+      "completed": 0,
+      "open": 1,
+      "overdue": 0,
+      "avg_cycle_hours": null
+    },
+    {
+      "org_id": "org2",
+      "user_id": "U-8",
+      "tasks_total": 1,
+      "completed": 1,
+      "open": 0,
+      "overdue": 0,
+      "avg_cycle_hours": 288.0
+    }
+  ],
+  "projects": [
+    {
+      "org_id": "org1",
+      "project_id": "P-1",
+      "tasks_total": 2,
+      "completed": 1,
+      "open": 1,
+      "overdue": 1,
+      "avg_cycle_hours": 102.5
+    },
+    {
+      "org_id": "org1",
+      "project_id": "P-2",
+      "tasks_total": 2,
+      "completed": 0,
+      "open": 2,
+      "overdue": 0,
+      "avg_cycle_hours": null
+    },
+    {
+      "org_id": "org2",
+      "project_id": "P-7",
+      "tasks_total": 1,
+      "completed": 1,
+      "open": 0,
+      "overdue": 0,
+      "avg_cycle_hours": 288.0
+    }
+  ],
+  "rows_valid": 8,
+  "rows_rejected": 3
+}

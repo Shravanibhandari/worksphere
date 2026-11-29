@@ -1,4 +1,4 @@
-﻿
+
 > api@1.0.0 test
 > cross-env NODE_ENV=test vitest run --no-file-parallelism
 

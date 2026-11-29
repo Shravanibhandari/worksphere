@@ -1,4 +1,4 @@
-﻿node.exe : [33m(!) Your Vite config uses features that are unsupported by 
+node.exe : [33m(!) Your Vite config uses features that are unsupported by 
 `configLoader: 'native'`, which is planned to become the default in a 
 future major version of Vite:
 At line:1 char:1

@@ -1,0 +1,132 @@
+node.exe : [33m(!) Your Vite config uses features that are unsupported by 
+`configLoader: 'native'`, which is planned to become the default in a 
+future major version of Vite:
+At line:1 char:1
++ & "C:\Program Files\nodejs/node.exe" "C:\Program Files\nodejs/node_mo ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33m(!) Your V...ersion of V 
+   ite::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  - ESM syntax in a file loaded as CommonJS (vitest.config.ts:1:1). Use a 
+`.mjs` extension or set `"type": "module"` in the closest package.json
+Set `VITE_CONFIG_NATIVE_IGNORE_WARNING=true` to suppress this warning.[39m
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/Users/bhand/Downloads/worksphere-frontend/api[39m
+
+applied 001_users_organizations.sql
+applied 002_memberships.sql
+applied 003_teams_invitations.sql
+applied 004_auth_refresh_tokens.sql
+applied 004_projects_milestones.sql
+applied 005_tasks.sql
+applied 006_comments_attachments.sql
+applied 007_audit_events.sql
+applied 008_refresh_tokens_processed_events.sql
+applied 009_integrity_constraints.sql
+applied 009_notifications_outbox.sql
+applied 010_auth_refresh_tokens_v2.sql
+applied 011_project_analytics.sql
+applied 012_integrations.sql
+ [32mΓ£ô[39m tests/integrations.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 870[2mms[22m[39m
+ [32mΓ£ô[39m tests/db.integrity.test.ts [2m([22m[2m8 tests[22m[2m)[22m[33m 1308[2mms[22m[39m
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2mPATCH -> outbox -> worker -> notification row + realtime push; duplicate job adds nothing
+[22m[39m{"event":"job_done","jobId":"d9807165-410e-4ab6-996e-b45fa389cc59","name":"task.assigned","attempt":1,"ms":16,"created":1}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2mPATCH -> outbox -> worker -> notification row + realtime push; duplicate job adds nothing
+[22m[39m{"event":"job_done","jobId":"46372511-f79d-4410-895d-5a02937669a2","name":"task.updated","attempt":1,"ms":13,"created":2}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2mPATCH -> outbox -> worker -> notification row + realtime push; duplicate job adds nothing
+[22m[39m{"event":"job_done","jobId":"dup-1","name":"task.updated","attempt":1,"ms":6,"created":0}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2mPATCH -> outbox -> worker -> notification row + realtime push; duplicate job adds nothing
+[22m[39m{"event":"worker_shutdown_start"}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2mPATCH -> outbox -> worker -> notification row + realtime push; duplicate job adds nothing
+[22m[39m{"event":"worker_shutdown_done"}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2mretries, then dead-letters, then a controlled replay recovers without duplicates
+[22m[39m{"event":"job_failed","jobId":"j-dlq","name":"task.updated","attempt":1,"error":"email provider down"}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2mretries, then dead-letters, then a controlled replay recovers without duplicates
+[22m[39m{"event":"job_failed","jobId":"j-dlq","name":"task.updated","attempt":2,"error":"email provider down"}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2mretries, then dead-letters, then a controlled replay recovers without duplicates
+[22m[39m{"event":"job_failed","jobId":"j-dlq","name":"task.updated","attempt":3,"error":"email provider down"}
+
+[90mstderr[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real 
+BullMQ worker[2m > [22m[2mretries, then dead-letters, then a controlled 
+replay recovers without duplicates
+[22m[39m{"event":"job_dead_lettered","jobId":"j-dlq","name":"task.updated
+","attempts":3}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2mretries, then dead-letters, then a controlled replay recovers without duplicates
+[22m[39m{"event":"job_done","jobId":"replay-ed5b4fb7-641f-4a4e-95b4-c9382519ed7d","name":"task.updated","attempt":1,"ms":2,"created":0}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2mretries, then dead-letters, then a controlled replay recovers without duplicates
+[22m[39m{"event":"worker_shutdown_start"}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2mretries, then dead-letters, then a controlled replay recovers without duplicates
+[22m[39m{"event":"worker_shutdown_done"}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2man unrecoverable job is dead-lettered immediately, without retries
+[22m[39m{"event":"job_failed","jobId":"bad-1","name":"task.updated","attempt":1,"error":"Invalid task event payload"}
+
+[90mstderr[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real 
+BullMQ worker[2m > [22m[2man unrecoverable job is dead-lettered 
+immediately, without retries
+[22m[39m{"event":"job_dead_lettered","jobId":"bad-1","name":"task.updated
+","attempts":1}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2man unrecoverable job is dead-lettered immediately, without retries
+[22m[39m{"event":"worker_shutdown_start"}
+
+[90mstdout[2m | tests/jobs.test.ts[2m > [22m[2mend-to-end with a real BullMQ worker[2m > [22m[2man unrecoverable job is dead-lettered immediately, without retries
+[22m[39m{"event":"worker_shutdown_done"}
+
+ [32mΓ£ô[39m tests/jobs.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 2401[2mms[22m[39m
+   [32mΓ£ô[39m end-to-end with a real BullMQ worker [2m(4)[22m
+     [33m[2mΓ£ô[22m[39m PATCH -> outbox -> worker -> notification row + realtime push; duplicate job adds nothing[33m 1045[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m retries, then dead-letters, then a controlled replay recovers without duplicates[33m 444[2mms[22m[39m
+ [32mΓ£ô[39m tests/db.constraints.test.ts [2m([22m[2m6 tests[22m[2m)[22m[33m 816[2mms[22m[39m
+ [32mΓ£ô[39m tests/realtime.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 1078[2mms[22m[39m
+   [32mΓ£ô[39m SSE realtime [2m(4)[22m
+     [33m[2mΓ£ô[22m[39m delivers an org event to that org only (tenant isolation)[33m 527[2mms[22m[39m
+     [33m[2mΓ£ô[22m[39m targeted events reach only the intended user inside the org[33m 398[2mms[22m[39m
+[90mstdout[2m | tests/analytics.test.ts[2m > [22m[2mworker restart[2m > [22m[2mfinishes the in-flight job on shutdown and picks up queued work after restart
+[22m[39m{"event":"worker_shutdown_start"}
+
+[90mstdout[2m | tests/analytics.test.ts[2m > [22m[2mworker restart[2m > [22m[2mfinishes the in-flight job on shutdown and picks up queued work after restart
+[22m[39m{"event":"job_done","jobId":"restart-1","name":"task.updated","attempt":1,"ms":627,"created":1}
+
+[90mstdout[2m | tests/analytics.test.ts[2m > [22m[2mworker restart[2m > [22m[2mfinishes the in-flight job on shutdown and picks up queued work after restart
+[22m[39m{"event":"worker_shutdown_done"}
+
+[90mstdout[2m | tests/analytics.test.ts[2m > [22m[2mworker restart[2m > [22m[2mfinishes the in-flight job on shutdown and picks up queued work after restart
+[22m[39m{"event":"worker_shutdown_start"}
+
+[90mstdout[2m | tests/analytics.test.ts[2m > [22m[2mworker restart[2m > [22m[2mfinishes the in-flight job on shutdown and picks up queued work after restart
+[22m[39m{"event":"job_done","jobId":"restart-2","name":"task.updated","attempt":1,"ms":4,"created":1}
+
+[90mstdout[2m | tests/analytics.test.ts[2m > [22m[2mworker restart[2m > [22m[2mfinishes the in-flight job on shutdown and picks up queued work after restart
+[22m[39m{"event":"worker_shutdown_done"}
+
+ [32mΓ£ô[39m tests/analytics.test.ts [2m([22m[2m4 tests[22m[2m)[22m[33m 960[2mms[22m[39m
+   [32mΓ£ô[39m worker restart [2m(1)[22m
+     [33m[2mΓ£ô[22m[39m finishes the in-flight job on shutdown and picks up queued work after restart[33m 736[2mms[22m[39m
+ [32mΓ£ô[39m tests/auth.test.ts [2m([22m[2m11 tests[22m[2m)[22m[33m 505[2mms[22m[39m
+ [32mΓ£ô[39m tests/comments.organizations.api.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 318[2mms[22m[39m
+ [32mΓ£ô[39m tests/teams.invitations.api.test.ts [2m([22m[2m10 tests[22m[2m)[22m[33m 312[2mms[22m[39m
+ [32mΓ£ô[39m tests/capstone.concurrency.test.ts [2m([22m[2m5 tests[22m[2m)[22m[33m 303[2mms[22m[39m
+ [32mΓ£ô[39m tests/projects.api.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 274[2mms[22m[39m
+ [32mΓ£ô[39m tests/tenant.isolation.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 254[2mms[22m[39m
+ [32mΓ£ô[39m tests/tasks.api.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 224[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m13 passed[39m[22m[90m (13)[39m
+[2m      Tests [22m [1m[32m113 passed[39m[22m[90m (113)[39m
+[2m   Start at [22m 17:33:19
+[2m   Duration [22m 22.51s[2m (tests 53%, import 45%, transform 2%)[22m
+
+[2m    Isolate [22m [33m13 workers spawned[39m[2m ┬╖ ~151ms startup each (spawn + environment, per file)[22m
+[2m            [22m [2mat least ~1.81s faster with [22m[33misolate: false[39m[2m ΓÇö reuses workers across files instead of one per file[22m
+

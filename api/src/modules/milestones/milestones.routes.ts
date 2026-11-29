@@ -1,4 +1,4 @@
-﻿import { Router, type Request, type Response } from "express";
+import { Router, type Request, type Response } from "express";
 import type { Actor } from "../../middleware/auth.js";
 import { validateBody } from "../../middleware/validate.js";
 import { wrap, checkId } from "../../middleware/http.js";

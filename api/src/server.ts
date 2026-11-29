@@ -1,4 +1,4 @@
-﻿import { app } from "./app.js";
+import { app } from "./app.js";
 import { pool } from "./db/pool.js";
 import { startHub } from "./realtime/hub.js";
 

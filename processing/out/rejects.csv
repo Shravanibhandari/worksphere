@@ -1,0 +1,4 @@
+line,reason
+10,unknown event_type 'archived'
+11,missing value for 'user_id'
+12,invalid timestamp 'not-a-date'
