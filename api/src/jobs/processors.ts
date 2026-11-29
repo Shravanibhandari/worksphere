@@ -15,7 +15,7 @@ export const taskEventSchema = z.object({
   actorId: uuid,
   title: z.string(),
   recipients: z.array(uuid).max(50),
-  changes: z.record(z.unknown()).default({}),
+  changes: z.record(z.string(), z.unknown()).default({}),
 });
 
 /**
