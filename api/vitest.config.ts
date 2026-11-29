@@ -9,8 +9,9 @@ export default defineConfig({
     env: {
       NODE_ENV: "test",
       AUTH_SECRET: "test-secret-test-secret-test-secret-32",
-      TEST_DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgres://ws:ws@localhost:5432/ws_test",
+      TEST_DATABASE_URL: process.env.TEST_DATABASE_URL ?? "postgres://worksphere:worksphere_dev@localhost:5433/worksphere_test",
       REDIS_URL: process.env.TEST_REDIS_URL ?? "redis://localhost:6379/1",
     },
   },
 });
+

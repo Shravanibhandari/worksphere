@@ -4,7 +4,7 @@ import { Redis } from "ioredis";
 
 // Fresh schema + all migrations (via the project's own migrate.ts) + clean Redis db.
 export default async function setup() {
-  const url = process.env.TEST_DATABASE_URL ?? "postgres://ws:ws@localhost:5432/ws_test";
+  const url = process.env.TEST_DATABASE_URL ?? "postgres://worksphere:worksphere_dev@localhost:5433/worksphere_test";
   const redisUrl = process.env.TEST_REDIS_URL ?? "redis://localhost:6379/1";
   const c = new pg.Client({ connectionString: url });
   await c.connect();
@@ -18,3 +18,4 @@ export default async function setup() {
   await r.flushdb();
   await r.quit();
 }
+
