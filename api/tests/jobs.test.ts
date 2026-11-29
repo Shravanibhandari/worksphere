@@ -19,7 +19,7 @@ const okDeps = (): Deps & { sent: any[] } => {
 };
 
 beforeEach(async () => {
-  await pool.query("TRUNCATE outbox_events, notifications, failed_jobs");
+  await pool.query("TRUNCATE outbox_events, notifications, failed_jobs CASCADE");
   await getEventsQueue().obliterate({ force: true });
 });
 afterAll(async () => {
