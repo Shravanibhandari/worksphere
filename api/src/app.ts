@@ -1,15 +1,16 @@
-import { activityRouter } from "./modules/activity/activity.routes.js";
-import { organizationsRouter } from "./modules/organizations/organizations.routes.js";
-import { commentsRouter } from "./modules/comments/comments.routes.js";
-import { invitationsRouter } from "./modules/invitations/invitations.routes.js";
-import { teamsRouter } from "./modules/teams/teams.routes.js";
-﻿import express from "express";
+import express from "express";
 import helmet from "helmet";
 import { requestId } from "./middleware/requestId.js";
 import { errorHandler, notFound } from "./middleware/errors.js";
 import { tasksRouter } from "./modules/tasks/tasks.routes.js";
 import { projectsRouter } from "./modules/projects/projects.routes.js";
 import { milestonesRouter } from "./modules/milestones/milestones.routes.js";
+import { activityRouter } from "./modules/activity/activity.routes.js";
+import { organizationsRouter } from "./modules/organizations/organizations.routes.js";
+import { commentsRouter } from "./modules/comments/comments.routes.js";
+import { invitationsRouter } from "./modules/invitations/invitations.routes.js";
+import { teamsRouter } from "./modules/teams/teams.routes.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
 
 export const app = express();
 app.use(helmet());
@@ -20,6 +21,7 @@ app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
 });
 
+app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/tasks", tasksRouter);
 app.use("/api/v1/projects", projectsRouter);
 app.use("/api/v1/projects/:id/milestones", milestonesRouter);

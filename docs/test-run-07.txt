@@ -1,0 +1,32 @@
+﻿
+> api@1.0.0 test
+> cross-env NODE_ENV=test vitest run --no-file-parallelism
+
+
+ RUN  v5.1.2 C:/Users/bhand/Downloads/worksphere-frontend/api
+
+ ❯ tests/auth.test.ts (8 tests | 6 failed) 1889ms
+   ❯ auth (8)
+     × logs in and returns access + refresh tokens 368ms
+     ✓ rejects wrong password and unknown email with the same error 523ms
+     ✓ rejects invalid input with 400 4ms
+     × rejects missing, malformed and tampered tokens 248ms
+     × rotates refresh tokens 242ms
+     × detects refresh-token reuse and revokes the whole family 258ms
+     × logout revokes the session and is idempotent 242ms
+     × rejects login into an organization the user does not belong to 2ms
+ ✓ tests/db.integrity.test.ts (8 tests) 970ms
+ ✓ tests/db.constraints.test.ts (6 tests) 693ms
+ ✓ tests/teams.invitations.api.test.ts (10 tests) 333ms
+ ✓ tests/comments.organizations.api.test.ts (13 tests) 344ms
+ ✓ tests/projects.api.test.ts (10 tests) 230ms
+ ✓ tests/tasks.api.test.ts (6 tests) 269ms
+
+ Test Files  1 failed | 6 passed (7)
+      Tests  6 failed | 55 passed (61)
+   Start at  14:18:45
+   Duration  10.41s (tests 52%, import 44%, transform 3%)
+
+    Isolate  7 workers spawned · ~188ms startup each (spawn + environment, per file)
+             at least ~1.13s faster with isolate: false — reuses workers across files instead of one per file
+
