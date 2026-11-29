@@ -18,6 +18,10 @@ export const notFound: RequestHandler = (_req, res) => {
 
 export const errorHandler: ErrorRequestHandler = (err, _req, res, _next) => {
   const requestId = res.locals.requestId;
+  if (err?.code === "23503") {
+    res.status(400).json({ error: { code: "INVALID_REFERENCE", message: "A referenced record is not valid", requestId } });
+    return;
+  }
   if (err instanceof AppError) {
     res.status(err.status).json({ error: { code: err.code, message: err.message, requestId } });
     return;
