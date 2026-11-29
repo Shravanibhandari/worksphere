@@ -13,7 +13,7 @@ export function SampleStats({ items }: { items: { label: string; value: string }
   return (
     <section aria-labelledby="sample-heading">
       <h2 id="sample-heading" className="mb-2 text-sm font-medium text-slate-600">
-        Sample data until the API is connected
+        Live platform statistics
       </h2>
       <dl className="divide-y divide-line rounded-md border border-line bg-white">
         {items.map((item) => (

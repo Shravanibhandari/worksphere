@@ -1,6 +1,7 @@
-﻿import swaggerUi from "swagger-ui-express";
+import swaggerUi from "swagger-ui-express";
 import { openApiDocument } from "./docs/openapi.js";
 import { analyticsRouter } from "./modules/analytics/analytics.routes.js";
+import { adminRouter } from "./modules/admin/admin.routes.js";
 import express from "express";
 import { attachmentsRouter } from "./modules/attachments/attachments.routes.js";
 import { webhooksRouter } from "./modules/webhooks/webhooks.routes.js";
@@ -42,9 +43,11 @@ app.use("/api/v1/activity", activityRouter);
 app.use("/api/v1/notifications", notificationsRouter);
 app.use("/api/v1/events", eventsRouter);
 app.use("/api/v1/analytics", analyticsRouter);
+app.use("/api/v1/admin", adminRouter);
 app.use("/api/v1/tasks/:id/attachments", attachmentsRouter);
 app.use("/api/docs", swaggerUi.serve, swaggerUi.setup(openApiDocument));
 app.get("/api/openapi.json", (_req, res) => res.json(openApiDocument));
 app.use(notFound);
 app.use(errorHandler);
+
 
