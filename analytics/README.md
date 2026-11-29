@@ -1,4 +1,4 @@
-﻿# worksphere-analytics
+# worksphere-analytics
 
 Independently deployable FastAPI service for WorkSphere project health,
 workload, cycle-time and delivery analytics.

@@ -1,4 +1,4 @@
-﻿// Worker process entry point:  npm run worker   (tsx src/jobs/main.ts)
+// Worker process entry point:  npm run worker   (tsx src/jobs/main.ts)
 import { pool } from "../db/pool.js";
 import { startWorker } from "./worker.js";
 

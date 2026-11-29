@@ -1,4 +1,4 @@
-﻿# worksphere-processing
+# worksphere-processing
 
 Streaming Python package that processes large WorkSphere task-activity exports
 (CSV), calculates productivity metrics, finds overdue work and writes

@@ -1,4 +1,4 @@
-﻿import { AppError } from "../../middleware/errors.js";
+import { AppError } from "../../middleware/errors.js";
 import type { Actor } from "../../middleware/auth.js";
 import { tx } from "../../db/tx.js";
 import { audit } from "../../db/audit.js";

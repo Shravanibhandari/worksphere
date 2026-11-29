@@ -1,4 +1,4 @@
-﻿import express from "express";
+import express from "express";
 import { SignJWT } from "jose";
 import { randomUUID } from "node:crypto";
 import { pool } from "../src/db/pool.js";

@@ -1,4 +1,4 @@
-﻿===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\app.ts =====
+===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\app.ts =====
 import express from "express";
 import helmet from "helmet";
 import { requestId } from "./middleware/requestId.js";

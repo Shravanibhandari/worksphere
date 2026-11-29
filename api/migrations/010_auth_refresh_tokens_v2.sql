@@ -1,4 +1,4 @@
-﻿-- Assessment 4: replace the earlier refresh_tokens table with the rotation/family design
+-- Assessment 4: replace the earlier refresh_tokens table with the rotation/family design
 DROP TABLE IF EXISTS refresh_tokens;
 CREATE TABLE refresh_tokens (
   id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),

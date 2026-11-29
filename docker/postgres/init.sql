@@ -1,1 +1,1 @@
-﻿CREATE DATABASE worksphere_test;
+CREATE DATABASE worksphere_test;

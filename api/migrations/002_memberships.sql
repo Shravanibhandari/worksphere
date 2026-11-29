@@ -1,4 +1,4 @@
-﻿CREATE TYPE org_role AS ENUM ('owner', 'manager', 'member', 'auditor');
+CREATE TYPE org_role AS ENUM ('owner', 'manager', 'member', 'auditor');
 
 CREATE TABLE memberships (
   id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),

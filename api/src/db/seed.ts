@@ -1,4 +1,4 @@
-﻿import bcrypt from "bcryptjs";
+import bcrypt from "bcryptjs";
 import { pool } from "./pool.js";
 
 const password = process.env.SEED_PASSWORD ?? "ChangeMe123!";
