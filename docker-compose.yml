@@ -1,11 +1,104 @@
 services:
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    env_file:
+      - ./frontend/.env.local
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOSTNAME: 0.0.0.0
+    ports:
+      - "3000:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    env_file:
+      - ./api/.env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://worksphere:worksphere_dev@postgres:5432/worksphere
+      REDIS_URL: redis://redis:6379
+      STORAGE_DIR: /app/var/uploads
+      MAIL_DIR: /app/var/mail
+    ports:
+      - "4001:4000"
+    volumes:
+      - api_uploads:/app/var/uploads
+      - api_mail:/app/var/mail
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  worker:
+    build: ./api
+    restart: unless-stopped
+    command: ["node", "dist/jobs/main.js"]
+    healthcheck:
+      disable: true
+    env_file:
+      - ./api/.env
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://worksphere:worksphere_dev@postgres:5432/worksphere
+      REDIS_URL: redis://redis:6379
+      STORAGE_DIR: /app/var/uploads
+      MAIL_DIR: /app/var/mail
+    volumes:
+      - api_uploads:/app/var/uploads
+      - api_mail:/app/var/mail
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  analytics:
+    build: ./analytics
+    restart: unless-stopped
+    env_file:
+      - ./analytics/.env
+    ports:
+      - "8000:8000"
+    networks:
+      - app-network
+
+  processing:
+    build: ./processing
+    profiles:
+      - batch
+    volumes:
+      - ./processing/samples:/app/samples:ro
+      - processing_out:/app/out
+    command:
+      - --input
+      - /app/samples/activity_sample.csv
+      - --out-dir
+      - /app/out
+    networks:
+      - app-network
+
   postgres:
     image: postgres:16
     container_name: worksphere-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-worksphere}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-worksphere_dev}
+      POSTGRES_USER: worksphere
+      POSTGRES_PASSWORD: worksphere_dev
       POSTGRES_DB: worksphere
     ports:
       - "5433:5432"
@@ -13,10 +106,12 @@ services:
       - pgdata:/var/lib/postgresql/data
       - ./docker/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-worksphere} -d worksphere"]
+      test: ["CMD-SHELL", "pg_isready -U worksphere -d worksphere"]
       interval: 5s
       timeout: 3s
       retries: 10
+    networks:
+      - app-network
 
   redis:
     image: redis:7
@@ -32,7 +127,16 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    networks:
+      - app-network
 
 volumes:
   pgdata:
   redisdata:
+  api_uploads:
+  api_mail:
+  processing_out:
+
+networks:
+  app-network:
+    driver: bridge
