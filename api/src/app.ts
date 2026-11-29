@@ -1,3 +1,6 @@
+import { activityRouter } from "./modules/activity/activity.routes.js";
+import { organizationsRouter } from "./modules/organizations/organizations.routes.js";
+import { commentsRouter } from "./modules/comments/comments.routes.js";
 import { invitationsRouter } from "./modules/invitations/invitations.routes.js";
 import { teamsRouter } from "./modules/teams/teams.routes.js";
 ﻿import express from "express";
@@ -22,5 +25,8 @@ app.use("/api/v1/projects", projectsRouter);
 app.use("/api/v1/projects/:id/milestones", milestonesRouter);
 app.use("/api/v1/teams", teamsRouter);
 app.use("/api/v1/invitations", invitationsRouter);
+app.use("/api/v1/tasks/:id/comments", commentsRouter);
+app.use("/api/v1/organizations", organizationsRouter);
+app.use("/api/v1/activity", activityRouter);
 app.use(notFound);
 app.use(errorHandler);
