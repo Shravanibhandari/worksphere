@@ -1,0 +1,22 @@
+﻿
+> api@1.0.0 test
+> cross-env NODE_ENV=test vitest run --no-file-parallelism
+
+
+ RUN  v5.1.2 C:/Users/bhand/Downloads/worksphere-frontend/api
+
+ ✓ tests/db.integrity.test.ts (8 tests) 963ms
+ ✓ tests/db.constraints.test.ts (6 tests) 719ms
+ ✓ tests/comments.organizations.api.test.ts (13 tests) 365ms
+ ✓ tests/teams.invitations.api.test.ts (10 tests) 279ms
+ ✓ tests/projects.api.test.ts (10 tests) 248ms
+ ✓ tests/tasks.api.test.ts (6 tests) 202ms
+
+ Test Files  6 passed (6)
+      Tests  53 passed (53)
+   Start at  13:51:08
+   Duration  6.01s (tests 56%, import 40%, transform 3%, worker 1%)
+
+    Isolate  6 workers spawned · ~170ms startup each (spawn + environment, per file)
+             at least ~851ms faster with isolate: false — reuses workers across files instead of one per file
+
