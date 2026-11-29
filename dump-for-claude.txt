@@ -1,0 +1,408 @@
+﻿===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\app.ts =====
+import express from "express";
+import helmet from "helmet";
+import { requestId } from "./middleware/requestId.js";
+import { errorHandler, notFound } from "./middleware/errors.js";
+import { tasksRouter } from "./modules/tasks/tasks.routes.js";
+import { projectsRouter } from "./modules/projects/projects.routes.js";
+import { milestonesRouter } from "./modules/milestones/milestones.routes.js";
+import { activityRouter } from "./modules/activity/activity.routes.js";
+import { organizationsRouter } from "./modules/organizations/organizations.routes.js";
+import { commentsRouter } from "./modules/comments/comments.routes.js";
+import { invitationsRouter } from "./modules/invitations/invitations.routes.js";
+import { teamsRouter } from "./modules/teams/teams.routes.js";
+import { authRouter } from "./modules/auth/auth.routes.js";
+
+export const app = express();
+app.use(helmet());
+app.use(requestId);
+app.use(express.json({ limit: "100kb" }));
+
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.use("/api/v1/auth", authRouter);
+app.use("/api/v1/tasks", tasksRouter);
+app.use("/api/v1/projects", projectsRouter);
+app.use("/api/v1/projects/:id/milestones", milestonesRouter);
+app.use("/api/v1/teams", teamsRouter);
+app.use("/api/v1/invitations", invitationsRouter);
+app.use("/api/v1/tasks/:id/comments", commentsRouter);
+app.use("/api/v1/organizations", organizationsRouter);
+app.use("/api/v1/activity", activityRouter);
+app.use(notFound);
+app.use(errorHandler);
+===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\server.ts =====
+import { app } from "./app.js";
+
+const port = Number(process.env.PORT ?? 4000);
+app.listen(port, () => {
+  console.log(`API listening on http://localhost:${port}`);
+});
+===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\config\auth.ts =====
+import "dotenv/config";
+
+const secret = process.env.AUTH_SECRET ?? "";
+if (!secret) throw new Error("AUTH_SECRET is required");
+if (process.env.NODE_ENV === "production" && secret.length < 32) {
+  throw new Error("AUTH_SECRET must be at least 32 characters in production");
+}
+
+export const authConfig = {
+  key: new TextEncoder().encode(secret),
+  accessTtl: process.env.ACCESS_TOKEN_TTL ?? "15m",
+  refreshTtlDays: Number(process.env.REFRESH_TOKEN_TTL_DAYS ?? 7),
+};
+===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\db\pool.ts =====
+import "dotenv/config";
+import pg from "pg";
+
+const url =
+  process.env.NODE_ENV === "test"
+    ? process.env.TEST_DATABASE_URL
+    : process.env.DATABASE_URL;
+
+export const pool = new pg.Pool({ connectionString: url });
+===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\middleware\auth.ts =====
+import type { RequestHandler } from "express";
+import { jwtVerify } from "jose";
+import { AppError } from "./errors.js";
+import { authConfig } from "../config/auth.js";
+
+export type Actor = { userId: string; organizationId: string; role: string };
+
+// Bearer access token (short-lived JWT, HS256 only).
+export const authenticate: RequestHandler = async (req, res, next) => {
+  try {
+    const h = req.headers.authorization ?? "";
+    if (!h.startsWith("Bearer ")) throw new AppError(401, "UNAUTHENTICATED", "Missing token");
+    const { payload } = await jwtVerify(h.slice(7), authConfig.key, { algorithms: ["HS256"] });
+    if (!payload.sub || typeof payload.role !== "string") {
+      throw new AppError(401, "UNAUTHENTICATED", "Invalid token");
+    }
+    res.locals.actor = {
+      userId: String(payload.sub),
+      organizationId: String(payload.org ?? ""),
+      role: payload.role,
+    } satisfies Actor;
+    next();
+  } catch (e) {
+    next(e instanceof AppError ? e : new AppError(401, "UNAUTHENTICATED", "Invalid token"));
+  }
+};
+
+export const requireRole =
+  (...roles: string[]): RequestHandler =>
+  (_req, res, next) => {
+    const a = res.locals.actor as Actor;
+    if (!roles.includes(a.role)) return next(new AppError(403, "FORBIDDEN", "Insufficient role"));
+    next();
+  };
+
+// Record-level tenant check: use inside services after loading a row.
+export function assertSameTenant(actor: Actor, rowOrgId: string | null | undefined): void {
+  if (!actor.organizationId || rowOrgId !== actor.organizationId) {
+    // 404, not 403: don't reveal that the record exists in another tenant
+    throw new AppError(404, "NOT_FOUND", "Resource not found");
+  }
+}
+===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\modules\tasks\tasks.controller.ts =====
+import type { Request, Response } from "express";
+import type { Actor } from "../../middleware/auth.js";
+import { tasksService } from "./tasks.service.js";
+
+const actor = (res: Response) => res.locals.actor as Actor;
+
+export const tasksController = {
+  async create(req: Request, res: Response) {
+    res.status(201).json(await tasksService.create(actor(res), req.body, res.locals.requestId));
+  },
+  async get(req: Request, res: Response) {
+    res.json(await tasksService.get(actor(res), String(req.params.id)));
+  },
+  async list(req: Request, res: Response) {
+    const page = Number(req.query.page ?? 1) || 1;
+    const pageSize = Number(req.query.pageSize ?? 20) || 20;
+    res.json({ page, pageSize, items: await tasksService.list(actor(res), page, pageSize) });
+  },
+  async update(req: Request, res: Response) {
+    res.json(await tasksService.update(actor(res), String(req.params.id), req.body, res.locals.requestId));
+  },
+  async activity(req: Request, res: Response) {
+    res.json({ items: await tasksService.activity(actor(res), String(req.params.id)) });
+  },
+};
+===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\modules\tasks\tasks.repository.ts =====
+import type { PoolClient } from "pg";
+import { pool } from "../../db/pool.js";
+
+type Db = Pick<PoolClient, "query">;
+
+export const tasksRepo = {
+  async insert(db: Db, org: string, userId: string, d: any) {
+    const r = await db.query(
+      `INSERT INTO tasks (organization_id, project_id, title, description, priority, assignee_id, created_by)
+       VALUES ($1,$2,$3,$4,COALESCE($5::task_priority,'medium'),$6,$7) RETURNING *`,
+      [org, d.projectId, d.title, d.description ?? null, d.priority ?? null, d.assigneeId ?? null, userId],
+    );
+    return r.rows[0];
+  },
+  async findById(org: string, id: string) {
+    const r = await pool.query(
+      "SELECT * FROM tasks WHERE id=$1 AND organization_id=$2 AND deleted_at IS NULL",
+      [id, org],
+    );
+    return r.rows[0] ?? null;
+  },
+  async list(org: string, limit: number, offset: number) {
+    const r = await pool.query(
+      "SELECT * FROM tasks WHERE organization_id=$1 AND deleted_at IS NULL ORDER BY created_at DESC, id LIMIT $2 OFFSET $3",
+      [org, limit, offset],
+    );
+    return r.rows;
+  },
+  async updateVersioned(db: Db, org: string, id: string, version: number, d: any) {
+    const r = await db.query(
+      `UPDATE tasks SET
+         title = COALESCE($4, title),
+         status = COALESCE($5::task_status, status),
+         priority = COALESCE($6::task_priority, priority),
+         version = version + 1, updated_at = now()
+       WHERE id=$1 AND organization_id=$2 AND version=$3 AND deleted_at IS NULL
+       RETURNING *`,
+      [id, org, version, d.title ?? null, d.status ?? null, d.priority ?? null],
+    );
+    return r.rows[0] ?? null;
+  },
+  async audit(db: Db, org: string, actor: string, id: string, action: string, changes: unknown, requestId?: string) {
+    await db.query(
+      `INSERT INTO audit_events (organization_id, actor_id, entity_type, entity_id, action, changes, request_id)
+       VALUES ($1,$2,'task',$3,$4,$5,$6)`,
+      [org, actor, id, action, JSON.stringify(changes), requestId ?? null],
+    );
+  },
+  async activity(org: string, id: string, limit: number) {
+    const r = await pool.query(
+      "SELECT id, actor_id, action, changes, created_at FROM audit_events WHERE organization_id=$1 AND entity_type='task' AND entity_id=$2 ORDER BY created_at DESC LIMIT $3",
+      [org, id, limit],
+    );
+    return r.rows;
+  },
+};
+===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\modules\tasks\tasks.routes.ts =====
+import { Router, type Request, type Response, type NextFunction } from "express";
+import { authenticate } from "../../middleware/auth.js";
+import { validateBody } from "../../middleware/validate.js";
+import { AppError } from "../../middleware/errors.js";
+import { tasksController as c } from "./tasks.controller.js";
+import { createTaskSchema, updateTaskSchema } from "./tasks.schema.js";
+
+const uuid = /^[0-9a-f-]{36}$/i;
+const wrap = (fn: (q: Request, s: Response) => Promise<void>) => (q: Request, s: Response, n: NextFunction) =>
+  fn(q, s).catch(n);
+const checkId = (q: Request, _s: Response, n: NextFunction) =>
+  uuid.test(String(q.params.id)) ? n() : n(new AppError(400, "VALIDATION", "Invalid id"));
+
+export const tasksRouter = Router();
+tasksRouter.use(authenticate);
+tasksRouter.get("/", wrap(c.list));
+tasksRouter.post("/", validateBody(createTaskSchema), wrap(c.create));
+tasksRouter.get("/:id", checkId, wrap(c.get));
+tasksRouter.patch("/:id", checkId, validateBody(updateTaskSchema), wrap(c.update));
+tasksRouter.get("/:id/activity", checkId, wrap(c.activity));
+===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\modules\tasks\tasks.schema.ts =====
+import { z } from "zod";
+
+export const createTaskSchema = z.object({
+  projectId: z.string().uuid(),
+  title: z.string().min(1).max(200),
+  description: z.string().max(5000).optional(),
+  priority: z.enum(["low", "medium", "high", "urgent"]).optional(),
+  assigneeId: z.string().uuid().optional(),
+});
+
+export const updateTaskSchema = z.object({
+  version: z.number().int().min(1),
+  title: z.string().min(1).max(200).optional(),
+  status: z.enum(["todo", "in_progress", "in_review", "done", "cancelled"]).optional(),
+  priority: z.enum(["low", "medium", "high", "urgent"]).optional(),
+});
+===== C:\Users\bhand\Downloads\worksphere-frontend\api\src\modules\tasks\tasks.service.ts =====
+import { pool } from "../../db/pool.js";
+import { AppError } from "../../middleware/errors.js";
+import type { Actor } from "../../middleware/auth.js";
+import { tasksRepo } from "./tasks.repository.js";
+
+const WRITE_ROLES = ["owner", "manager", "member"];
+
+function canWrite(a: Actor) {
+  if (!WRITE_ROLES.includes(a.role)) throw new AppError(403, "FORBIDDEN", "Read-only role");
+}
+
+async function tx<T>(fn: (c: any) => Promise<T>): Promise<T> {
+  const c = await pool.connect();
+  try {
+    await c.query("BEGIN");
+    const out = await fn(c);
+    await c.query("COMMIT");
+    return out;
+  } catch (e) {
+    await c.query("ROLLBACK");
+    throw e;
+  } finally {
+    c.release();
+  }
+}
+
+export const tasksService = {
+  async create(a: Actor, data: any, requestId?: string) {
+    canWrite(a);
+    try {
+      return await tx(async (c) => {
+        const t = await tasksRepo.insert(c, a.organizationId, a.userId, data);
+        await tasksRepo.audit(c, a.organizationId, a.userId, t.id, "task.created", { title: t.title }, requestId);
+        return t;
+      });
+    } catch (e: any) {
+      if (e.code === "23503") throw new AppError(400, "INVALID_REFERENCE", "Project not found in your organization");
+      throw e;
+    }
+  },
+  async get(a: Actor, id: string) {
+    const t = await tasksRepo.findById(a.organizationId, id);
+    if (!t) throw new AppError(404, "NOT_FOUND", "Task not found");
+    return t;
+  },
+  list(a: Actor, page: number, pageSize: number) {
+    const size = Math.min(Math.max(pageSize, 1), 100);
+    return tasksRepo.list(a.organizationId, size, (Math.max(page, 1) - 1) * size);
+  },
+  async update(a: Actor, id: string, data: any, requestId?: string) {
+    canWrite(a);
+    return tx(async (c) => {
+      const { version, ...changes } = data;
+      const t = await tasksRepo.updateVersioned(c, a.organizationId, id, version, changes);
+      if (!t) {
+        const exists = await tasksRepo.findById(a.organizationId, id);
+        if (!exists) throw new AppError(404, "NOT_FOUND", "Task not found");
+        throw new AppError(409, "VERSION_CONFLICT", "Task was changed by someone else. Reload and retry.");
+      }
+      await tasksRepo.audit(c, a.organizationId, a.userId, id, "task.updated", { ...changes, version: t.version }, requestId);
+      return t;
+    });
+  },
+  async activity(a: Actor, id: string) {
+    await this.get(a, id);
+    return tasksRepo.activity(a.organizationId, id, 100);
+  },
+};
+===== api\src\db\migrate.ts =====
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { pool } from "./pool.js";
+
+const dir = join(process.cwd(), "migrations");
+
+async function run() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      filename text PRIMARY KEY,
+      applied_at timestamptz NOT NULL DEFAULT now()
+    )`);
+
+  const done = new Set(
+    (await pool.query("SELECT filename FROM schema_migrations")).rows.map(
+      (r) => r.filename as string,
+    ),
+  );
+
+  const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+
+  for (const file of files) {
+    if (done.has(file)) continue;
+    const sql = readFileSync(join(dir, file), "utf8").replace(/^\uFEFF/, "");
+    const client = await pool.connect();
+    try {
+      await client.query("BEGIN");
+      await client.query(sql);
+      await client.query("INSERT INTO schema_migrations (filename) VALUES ($1)", [file]);
+      await client.query("COMMIT");
+      console.log(`applied ${file}`);
+    } catch (err) {
+      await client.query("ROLLBACK");
+      console.error(`failed ${file}`, err);
+      process.exitCode = 1;
+      break;
+    } finally {
+      client.release();
+    }
+  }
+  await pool.end();
+}
+
+run();
+===== api\migrations\005_tasks.sql =====
+CREATE TYPE task_status AS ENUM ('todo', 'in_progress', 'in_review', 'done', 'cancelled');
+CREATE TYPE task_priority AS ENUM ('low', 'medium', 'high', 'urgent');
+
+CREATE TABLE tasks (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL,
+  project_id      uuid NOT NULL,
+  milestone_id    uuid,
+  parent_task_id  uuid,
+  title           text NOT NULL CHECK (length(title) BETWEEN 1 AND 200),
+  description     text,
+  status          task_status NOT NULL DEFAULT 'todo',
+  priority        task_priority NOT NULL DEFAULT 'medium',
+  assignee_id     uuid REFERENCES users(id) ON DELETE SET NULL,
+  due_date        date,
+  version         integer NOT NULL DEFAULT 1 CHECK (version >= 1),
+  created_by      uuid NOT NULL REFERENCES users(id) ON DELETE RESTRICT,
+  deleted_at      timestamptz,
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  updated_at      timestamptz NOT NULL DEFAULT now(),
+  UNIQUE (organization_id, id),
+  FOREIGN KEY (organization_id, project_id) REFERENCES projects (organization_id, id) ON DELETE CASCADE,
+  FOREIGN KEY (organization_id, milestone_id) REFERENCES milestones (organization_id, id),
+  FOREIGN KEY (organization_id, parent_task_id) REFERENCES tasks (organization_id, id),
+  CHECK (parent_task_id IS NULL OR parent_task_id <> id)
+);
+
+CREATE INDEX tasks_project_status_idx ON tasks (organization_id, project_id, status) WHERE deleted_at IS NULL;
+CREATE INDEX tasks_assignee_due_idx ON tasks (assignee_id, due_date) WHERE deleted_at IS NULL;
+===== api\migrations\007_audit_events.sql =====
+CREATE TABLE audit_events (
+  id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  organization_id uuid NOT NULL REFERENCES organizations(id) ON DELETE CASCADE,
+  actor_id        uuid REFERENCES users(id) ON DELETE SET NULL,
+  entity_type     text NOT NULL,
+  entity_id       uuid NOT NULL,
+  action          text NOT NULL,
+  changes         jsonb NOT NULL DEFAULT '{}'::jsonb,
+  request_id      text,
+  created_at      timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX audit_entity_idx
+  ON audit_events (organization_id, entity_type, entity_id, created_at DESC);
+===== api\migrations\008_refresh_tokens_processed_events.sql =====
+CREATE TABLE refresh_tokens (
+  id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  family_id   uuid NOT NULL,
+  token_hash  text NOT NULL UNIQUE,
+  expires_at  timestamptz NOT NULL,
+  revoked_at  timestamptz,
+  replaced_by uuid,
+  created_at  timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX refresh_tokens_user_idx ON refresh_tokens (user_id);
+CREATE INDEX refresh_tokens_family_idx ON refresh_tokens (family_id);
+
+CREATE TABLE processed_events (
+  idempotency_key text PRIMARY KEY,
+  processed_at    timestamptz NOT NULL DEFAULT now()
+);
