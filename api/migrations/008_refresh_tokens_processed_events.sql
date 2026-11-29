@@ -1,4 +1,4 @@
-CREATE TABLE refresh_tokens (
+﻿CREATE TABLE IF NOT EXISTS refresh_tokens (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id     uuid NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   family_id   uuid NOT NULL,
@@ -9,8 +9,8 @@ CREATE TABLE refresh_tokens (
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 
-CREATE INDEX refresh_tokens_user_idx ON refresh_tokens (user_id);
-CREATE INDEX refresh_tokens_family_idx ON refresh_tokens (family_id);
+CREATE INDEX IF NOT EXISTS refresh_tokens_user_idx ON refresh_tokens (user_id);
+CREATE INDEX IF NOT EXISTS refresh_tokens_family_idx ON refresh_tokens (family_id);
 
 CREATE TABLE processed_events (
   idempotency_key text PRIMARY KEY,

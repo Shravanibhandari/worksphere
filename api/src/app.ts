@@ -1,3 +1,4 @@
+﻿import { analyticsRouter } from "./modules/analytics/analytics.routes.js";
 import express from "express";
 import helmet from "helmet";
 import { requestId } from "./middleware/requestId.js";
@@ -11,6 +12,8 @@ import { commentsRouter } from "./modules/comments/comments.routes.js";
 import { invitationsRouter } from "./modules/invitations/invitations.routes.js";
 import { teamsRouter } from "./modules/teams/teams.routes.js";
 import { authRouter } from "./modules/auth/auth.routes.js";
+import { notificationsRouter } from "./modules/notifications/notifications.routes.js";
+import { eventsRouter } from "./realtime/events.routes.js";
 
 export const app = express();
 app.use(helmet());
@@ -30,5 +33,9 @@ app.use("/api/v1/invitations", invitationsRouter);
 app.use("/api/v1/tasks/:id/comments", commentsRouter);
 app.use("/api/v1/organizations", organizationsRouter);
 app.use("/api/v1/activity", activityRouter);
+app.use("/api/v1/notifications", notificationsRouter);
+app.use("/api/v1/events", eventsRouter);
+app.use("/api/v1/analytics", analyticsRouter);
 app.use(notFound);
 app.use(errorHandler);
+
