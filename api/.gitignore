@@ -4,3 +4,5 @@ dist/
 .env
 test-log.txt
 schema-info.txt
+
+var/

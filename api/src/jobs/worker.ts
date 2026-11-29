@@ -2,6 +2,7 @@ import { Worker, type Job } from "bullmq";
 import { pool } from "../db/pool.js";
 import { makeRedis } from "../config/redis.js";
 import { closePublisher } from "../realtime/publisher.js";
+import { processEmailNotifications } from "../modules/email/email.service.js";
 import { processProjectAnalytics } from "./analytics.js";
 import { recordDeadLetter } from "./deadLetter.js";
 import { startDispatcher } from "./dispatcher.js";
@@ -19,7 +20,9 @@ export async function startWorker(opts: { deps?: Deps; concurrency?: number; pol
         ? await processDueReminders(opts.deps)
         : job.name === "project-analytics"
           ? await processProjectAnalytics()
-          : await processTaskEvent(job.name, job.data, opts.deps);
+          : job.name === "email-notifications"
+            ? await processEmailNotifications()
+            : await processTaskEvent(job.name, job.data, opts.deps);
       log({ event: "job_done", jobId: job.id, name: job.name, attempt: job.attemptsMade + 1, ms: Date.now() - t0, ...out });
       return out;
     },
@@ -40,6 +43,7 @@ export async function startWorker(opts: { deps?: Deps; concurrency?: number; pol
     // Idempotent upsert: restarting the worker never creates a second schedule.
     await getEventsQueue().upsertJobScheduler("due-reminders", { every: 15 * 60 * 1000 }, { name: "due-reminders" });
     await getEventsQueue().upsertJobScheduler("project-analytics", { every: 60 * 60 * 1000 }, { name: "project-analytics" });
+    await getEventsQueue().upsertJobScheduler("email-notifications", { every: 60 * 1000 }, { name: "email-notifications" });
   }
 
   let closing: Promise<void> | undefined;
