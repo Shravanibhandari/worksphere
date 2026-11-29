@@ -1,10 +1,27 @@
 # Assessment 02: Node.js/Express core API
 
 ## Setup
-1. Start PostgreSQL.
-2. In `api`, copy `.env.example` to `.env` and fill in the values. Never commit `.env`.
-3. Run `npm install`, then apply migrations, then run `npm test`.
-   Tests clear tables, so point them at a test database only.
+Run from the project root (Docker Desktop must be running):
+
+```
+docker compose up -d
+cd api
+npm install
+```
+Copy `.env.example` to `.env` and set a long random `AUTH_SECRET`. Never commit `.env`. Then:
+
+```
+npm run migrate
+npm run migrate:test
+npm test
+npm run dev
+```
+The API listens on the `PORT` in `.env` (4000 in the example).
+
+## Demo with Postman
+1. Import `docs/worksphere.postman_collection.json`.
+2. In `api`, run `node scripts/dev-token.mjs` and paste the output into the collection variable `token`.
+3. Run the folders from top to bottom.
 
 ## Design
 Request flow: routes -> middleware (auth, validation) -> controller -> service (business rules, transactions) -> repository (SQL).
