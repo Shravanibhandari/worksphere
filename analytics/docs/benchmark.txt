@@ -1,0 +1,6 @@
+endpoint               1,000       5,000      10,000   (best of 3, ms)
+project-health            14          39          75
+workload                  14          43          79
+cycle-time                15          43          70
+delivery                  11          37          68
+Includes JSON parsing and validation; excludes network time.
