@@ -12,8 +12,8 @@ export const tasksRepo = {
     );
     return r.rows[0];
   },
-  async findById(org: string, id: string) {
-    const r = await pool.query(
+  async findById(org: string, id: string, db: Db = pool) {
+    const r = await db.query(
       "SELECT * FROM tasks WHERE id=$1 AND organization_id=$2 AND deleted_at IS NULL",
       [id, org],
     );

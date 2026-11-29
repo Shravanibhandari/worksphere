@@ -4,6 +4,8 @@
     "description": "",
     "main": "index.js",
     "scripts": {
+        "worker": "tsx src/jobs/main.ts",
+"jobs:replay": "tsx src/jobs/replay.ts",
         "dev": "tsx watch src/server.ts",
         "build": "tsc",
         "start": "node dist/server.js",
@@ -18,15 +20,18 @@
     "type": "commonjs",
     "dependencies": {
         "bcryptjs": "^3.0.3",
+        "bullmq": "^6.7.10",
         "cors": "^2.8.6",
         "dotenv": "^18.0.10",
         "express": "^5.3.0",
         "express-rate-limit": "^8.7.5",
         "helmet": "^8.3.0",
+        "ioredis": "^6.1.0",
         "jose": "^6.2.18",
         "pg": "^8.23.1",
         "pino": "^10.4.0",
         "pino-http": "^11.0.0",
+        "socket.io": "^4.8.4",
         "zod": "^4.6.7"
     },
     "devDependencies": {

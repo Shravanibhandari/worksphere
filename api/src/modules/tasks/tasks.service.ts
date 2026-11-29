@@ -2,6 +2,7 @@ import { pool } from "../../db/pool.js";
 import { AppError } from "../../middleware/errors.js";
 import type { Actor } from "../../middleware/auth.js";
 import { tasksRepo } from "./tasks.repository.js";
+import { outboxRepo } from "../outbox/outbox.repository.js";
 
 const WRITE_ROLES = ["owner", "manager", "member"];
 
@@ -31,6 +32,13 @@ export const tasksService = {
       return await tx(async (c) => {
         const t = await tasksRepo.insert(c, a.organizationId, a.userId, data);
         await tasksRepo.audit(c, a.organizationId, a.userId, t.id, "task.created", { title: t.title }, requestId);
+        // Outbox row is committed atomically with the task: no event without a task, no task without an event.
+        if (t.assignee_id && t.assignee_id !== a.userId) {
+          await outboxRepo.add(c, a.organizationId, "task.assigned", {
+            taskId: t.id, version: t.version, actorId: a.userId, title: t.title,
+            recipients: [t.assignee_id], changes: { assigneeId: t.assignee_id },
+          });
+        }
         return t;
       });
     } catch (e: any) {
@@ -53,11 +61,15 @@ export const tasksService = {
       const { version, ...changes } = data;
       const t = await tasksRepo.updateVersioned(c, a.organizationId, id, version, changes);
       if (!t) {
-        const exists = await tasksRepo.findById(a.organizationId, id);
+        const exists = await tasksRepo.findById(a.organizationId, id, c); // same connection as the tx: never grab a 2nd pool slot while holding one
         if (!exists) throw new AppError(404, "NOT_FOUND", "Task not found");
         throw new AppError(409, "VERSION_CONFLICT", "Task was changed by someone else. Reload and retry.");
       }
       await tasksRepo.audit(c, a.organizationId, a.userId, id, "task.updated", { ...changes, version: t.version }, requestId);
+      const recipients = [...new Set([t.assignee_id, t.created_by].filter(Boolean))].filter((u) => u !== a.userId);
+      await outboxRepo.add(c, a.organizationId, "task.updated", {
+        taskId: id, version: t.version, actorId: a.userId, title: t.title, recipients, changes,
+      });
       return t;
     });
   },
